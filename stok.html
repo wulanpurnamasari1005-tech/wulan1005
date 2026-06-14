@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen Stok Bahan Ajar</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body>
+<div id="app" class="container">
+  <header class="page-header">
+    <h1>📚 Manajemen Stok Bahan Ajar</h1>
+    <a href="index.html" class="btn-back">← Kembali</a>
+  </header>
+
+  <div class="card">
+    <h2>Filter & Sort Data</h2>
+
+    <div class="filter-grid">
+      <div>
+        <label>Filter UPBJJ</label>
+        <select v-model="selectedUPBJJ">
+          <option value="">Semua UPBJJ</option>
+          <option v-for="u in upbjjList" :key="u">{{u}}</option>
+        </select>
+      </div>
+
+      <div v-if="selectedUPBJJ">
+        <label>Filter Kategori</label>
+        <select v-model="selectedKategori">
+          <option value="">Semua Kategori</option>
+          <option v-for="k in kategoriList" :key="k">{{k}}</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Urutkan</label>
+        <select v-model="sortBy">
+          <option value="judul">Judul</option>
+          <option value="qty">Stok</option>
+          <option value="harga">Harga</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="checkbox-group">
+      <label><input type="checkbox" v-model="showWarning"> Tampilkan stok menipis</label>
+      <label><input type="checkbox" v-model="showEmpty"> Tampilkan stok kosong</label>
+    </div>
+
+    <button class="btn-reset" @click="resetFilter">Reset Filter</button>
+  </div>
+
+  <div class="card">
+    <h2>Tambah Data Bahan Ajar</h2>
+
+    <form @submit.prevent="tambahData" class="form-grid">
+      <input v-model="form.kode" placeholder="Kode MK">
+      <input v-model="form.judul" placeholder="Judul Mata Kuliah">
+
+      <select v-model="form.kategori">
+        <option value="">Pilih Kategori</option>
+        <option>Pendidikan</option>
+        <option>Ekonomi</option>
+        <option>Teknik</option>
+      </select>
+
+      <select v-model="form.upbjj">
+        <option value="">Pilih UPBJJ</option>
+        <option v-for="u in upbjjList">{{u}}</option>
+      </select>
+
+      <input v-model="form.lokasiRak" placeholder="Lokasi Rak">
+      <input type="number" v-model.number="form.qty" placeholder="Jumlah Stok">
+      <input type="number" v-model.number="form.safety" placeholder="Safety Stock">
+      <input type="number" v-model.number="form.harga" placeholder="Harga">
+      <textarea v-model="form.catatanHTML" placeholder="Catatan"></textarea>
+
+      <button type="submit" class="btn-primary">Tambah Data</button>
+    </form>
+
+    <p class="error" v-if="errorMsg">{{errorMsg}}</p>
+  </div>
+
+  <div class="card">
+    <h2>Daftar Stok Bahan Ajar</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Kode</th>
+          <th>Judul</th>
+          <th>Kategori</th>
+          <th>UPBJJ</th>
+          <th>Lokasi</th>
+          <th>Qty</th>
+          <th>Safety</th>
+          <th>Harga</th>
+          <th>Status</th>
+          <th>Catatan</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr v-for="item in filteredData" :key="item.kode">
+          <td>{{item.kode}}</td>
+          <td>{{item.judul}}</td>
+          <td>{{item.kategori}}</td>
+          <td>{{item.upbjj}}</td>
+          <td>{{item.lokasiRak}}</td>
+
+          <td>
+            <input type="number" v-model.number="item.qty" class="qty-input">
+          </td>
+
+          <td>{{item.safety}}</td>
+          <td>Rp {{item.harga.toLocaleString('id-ID')}}</td>
+
+          <td>
+            <span v-if="item.qty === 0" class="danger">🔴 Kosong</span>
+            <span v-else-if="item.qty < item.safety" class="warning">🟠 Menipis</span>
+            <span v-else class="safe">🟢 Aman</span>
+          </td>
+
+          <td v-html="item.catatanHTML"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script src="js/dataBahanAjar.js"></script>
+<script src="js/stok-app.js"></script>
+</body>
+</html>
